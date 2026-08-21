@@ -1,0 +1,981 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Project Zenith — Emergency Response & System Management Suite</title>
+  
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  
+  <!-- Leaflet CSS for Maps -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin=""/>
+  <!-- Leaflet JS -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <!-- Socket.io Client -->
+  <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+
+  <!-- Custom Design System Stylesheet -->
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- ====================================================================== -->
+  <!-- TOP ROLE SWITCHER & UTILITY BAR                                        -->
+  <!-- ====================================================================== -->
+  <!-- Role-based view routing handled by authentication. No manual switching allowed. -->
+
+  <!-- ====================================================================== -->
+  <!-- MAIN APPLICATION CONTAINER (Zenith Dashboard Frame)                    -->
+  <!-- ====================================================================== -->
+  <div class="zenith-app-container">
+
+    <!-- ==================================================================== -->
+    <!-- DYNAMIC UNIFIED SIDEBAR                                              -->
+    <!-- ==================================================================== -->
+    <aside class="app-sidebar" id="app-sidebar">
+      
+      <!-- Brand Logo Header -->
+      <div>
+        <div class="sidebar-brand">
+          <div class="brand-logo-wrap">
+            <div class="brand-icon-orbit">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="2" y1="12" x2="22" y2="12"></line>
+                <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+              </svg>
+            </div>
+            <span class="brand-title" id="sidebar-brand-text">Zenith</span>
+          </div>
+        </div>
+
+        <!-- Navigation Menu Items -->
+        <ul class="sidebar-nav-list" id="sidebar-menu-items">
+          <li class="nav-item active" data-subview="dashboard">
+            <button class="nav-link">
+              <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+              <span class="nav-text">Dashboard</span>
+            </button>
+          </li>
+          <li class="nav-item" data-subview="directory">
+            <button class="nav-link">
+              <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+              <span class="nav-text" id="nav-text-directory">Patient Directory</span>
+            </button>
+          </li>
+          <li class="nav-item" data-subview="communications">
+            <button class="nav-link">
+              <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+              <span class="nav-text" id="nav-text-comms">Staff Communications</span>
+            </button>
+          </li>
+          <li class="nav-item" data-subview="departments">
+            <button class="nav-link">
+              <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="8" rx="2" ry="2"></rect><rect x="2" y="14" width="20" height="8" rx="2" ry="2"></rect><line x1="6" y1="6" x2="6.01" y2="6"></line><line x1="6" y1="18" x2="6.01" y2="18"></line></svg>
+              <span class="nav-text" id="nav-text-depts">Department Links</span>
+            </button>
+          </li>
+          <li class="nav-item" data-subview="rota">
+            <button class="nav-link">
+              <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+              <span class="nav-text">Shift Rota</span>
+            </button>
+          </li>
+        </ul>
+      </div>
+
+      <!-- Bottom Subnav & User Profile -->
+      <div class="sidebar-bottom">
+        <ul class="sidebar-subnav">
+          <li><a href="#" class="nav-link" id="nav-settings-btn">⚙️ Settings</a></li>
+          <li><a href="#" class="nav-link" id="nav-protocols-btn">ℹ️ Help & Protocols</a></li>
+        </ul>
+
+        <div class="sidebar-user-profile" id="sidebar-user-card">
+          <div class="user-avatar-wrap" id="sidebar-user-avatar">AM</div>
+          <div class="user-info-text">
+            <span class="user-role-badge" id="sidebar-user-role">CHIEF MEDICAL OFFICER</span>
+            <span class="user-name-label" id="sidebar-user-name">Dr. Ananya Mehta</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ==================================================================== -->
+    <!-- MAIN VIEWPORT CONTAINER                                              -->
+    <!-- ==================================================================== -->
+    <main class="app-main-viewport">
+
+      <!-- ------------------------------------------------------------------ -->
+      <!-- VIEW 1: HOSPITAL / EMERGENCY DASHBOARD                             -->
+      <!-- ------------------------------------------------------------------ -->
+      <section class="view-section active" id="view-hospital">
+        
+        <!-- Dashboard Header -->
+        <div class="dashboard-top-header">
+          <div class="header-title-group">
+            <h1 class="main-page-title">CityCare Emergency Hospital</h1>
+            <span class="main-page-subtitle">Real-Time Trauma Resuscitation & Dynamic Emergency Triage Node</span>
+          </div>
+
+          <div class="header-controls-group">
+            <button class="header-icon-btn" id="hosp-search-trigger" title="Search Patients">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+            </button>
+            <button class="header-icon-btn" id="hosp-notif-trigger" title="Emergency Notifications">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+              <span class="notification-dot"></span>
+            </button>
+            <div class="hospital-id-badge">
+              <div class="hosp-badge-info">
+                <span class="hosp-badge-name">CityCare(H)</span>
+                <span class="hosp-badge-id">HOS-PN-001</span>
+              </div>
+              <div class="hosp-badge-avatar">CC</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Filter Bar -->
+        <div class="dashboard-filter-bar">
+          <span class="filter-label">Filter by:</span>
+          <select class="filter-pill-select" id="hosp-filter-time">
+            <option value="all">Time: All Recent</option>
+            <option value="15m">Last 15 Mins</option>
+            <option value="1h">Last 1 Hour</option>
+            <option value="today">Today</option>
+          </select>
+          <select class="filter-pill-select" id="hosp-filter-level">
+            <option value="all">Level: All Severities</option>
+            <option value="Critical">Level 1 (Critical)</option>
+            <option value="High">Level 2 (High)</option>
+            <option value="Medium">Level 3 (Moderate)</option>
+          </select>
+          <select class="filter-pill-select" id="hosp-filter-dept">
+            <option value="all">Department: All</option>
+            <option value="Trauma">Trauma & Critical Care</option>
+            <option value="Orthopedic">Orthopedic Surgery</option>
+            <option value="Surgery">General Surgery</option>
+            <option value="Cardiology">Cardiology</option>
+          </select>
+          <select class="filter-pill-select" id="hosp-filter-status">
+            <option value="all">Type: All Admissions</option>
+            <option value="Waiting">Waiting Acceptance</option>
+            <option value="Under Examination">Under Examination</option>
+            <option value="Operation">In Surgery</option>
+            <option value="Stable">Stable</option>
+          </select>
+        </div>
+
+        <!-- Main Hospital Content Grid -->
+        <div class="hospital-grid-layout" id="hosp-main-grid">
+          
+          <!-- Left Column: Emergency Route Map & Patient Cards Feed -->
+          <div class="patient-cards-column">
+            
+            <!-- ================================================================ -->
+            <!-- EMERGENCY ROUTE MAP CARD (FASTEST ROAD ROUTE TO ACCIDENT)        -->
+            <!-- ================================================================ -->
+            <div class="emergency-route-card" id="hospital-route-card">
+              <div class="route-card-header">
+                <div class="route-header-title-wrap">
+                  <div class="route-badge-live">
+                    <span class="pulse-dot"></span>
+                    <span id="route-status-badge">FASTEST RECOMMENDED ROUTE</span>
+                  </div>
+                  <h2 class="route-card-heading">Hospital <span class="route-arrow">→</span> Accident Site</h2>
+                  <span class="route-card-sub" id="route-hospital-sub">CityCare(H) to Incident • Traffic-Aware Road Navigation</span>
+                </div>
+                <div class="route-incident-selector-wrap">
+                  <select id="route-incident-select" class="route-incident-dropdown" aria-label="Select incident to calculate emergency route">
+                    <!-- Populated dynamically via JS -->
+                  </select>
+                  <button class="route-ctrl-btn" id="btn-refresh-route" title="Refresh Live Traffic Route" aria-label="Refresh Route">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Interactive Map Container -->
+              <div class="route-map-viewport-wrapper">
+                <div id="hospital-route-leaflet-map" class="hospital-route-map-container" role="region" aria-label="Emergency route map showing hospital, accident site and fastest driving path"></div>
+                
+                <!-- Map Quick Action Floating Overlay -->
+                <div class="route-map-floating-controls" aria-label="Map view controls">
+                  <button class="map-float-btn" id="btn-map-fit-bounds" title="Fit Route in View" aria-label="Fit entire route on map">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"></path></svg>
+                    <span>Fit Route</span>
+                  </button>
+                  <button class="map-float-btn" id="btn-map-recenter-hosp" title="Center on Hospital" aria-label="Center on Hospital">
+                    <span>🏥 Hospital</span>
+                  </button>
+                  <button class="map-float-btn" id="btn-map-recenter-accident" title="Center on Accident" aria-label="Center on Accident Site">
+                    <span>🚨 Accident</span>
+                  </button>
+                </div>
+
+                <!-- Loading Overlay -->
+                <div id="route-map-loading-overlay" class="route-map-state-overlay" style="display:none;" aria-live="polite">
+                  <div class="route-spinner"></div>
+                  <span>Calculating fastest route...</span>
+                </div>
+
+                <!-- Error Overlay -->
+                <div id="route-map-error-overlay" class="route-map-state-overlay error" style="display:none;" aria-live="assertive">
+                  <span style="font-size:24px;">⚠️</span>
+                  <span id="route-error-message" style="font-weight:600;">Unable to calculate route</span>
+                  <button class="btn-retry-route" id="btn-retry-route-calc">Retry</button>
+                </div>
+              </div>
+
+              <!-- Route Information Metrics Strip -->
+              <div class="route-metrics-strip" id="route-metrics-strip">
+                <div class="route-metric-item">
+                  <span class="route-metric-label">DISTANCE</span>
+                  <span class="route-metric-val" id="route-metric-distance">-- km</span>
+                </div>
+                <div class="route-metric-item">
+                  <span class="route-metric-label">ETA</span>
+                  <span class="route-metric-val primary" id="route-metric-eta">-- min</span>
+                </div>
+                <div class="route-metric-item">
+                  <span class="route-metric-label">TRAFFIC</span>
+                  <span class="route-metric-val" id="route-metric-traffic">
+                    <span class="traffic-pill normal" id="traffic-pill">Normal</span>
+                  </span>
+                </div>
+                <div class="route-metric-item">
+                  <span class="route-metric-label">LAST UPDATED</span>
+                  <span class="route-metric-val" id="route-metric-updated">--:--:--</span>
+                </div>
+                <div class="route-metric-item action-col">
+                  <button class="btn-view-route-details" id="btn-view-current-incident-details">
+                    <span>View Incident Details</span>
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Accessible Screen Reader Summary -->
+              <div class="sr-only" id="route-accessibility-summary" aria-live="polite">
+                Fastest recommended route from hospital to emergency incident active.
+              </div>
+            </div>
+
+            <!-- Dynamic Patient Cards populated via JS -->
+            <div id="hospital-patient-cards-container" style="display:flex; flex-direction:column; gap:16px;"></div>
+          </div>
+
+          <!-- Right Column: Calendar & Accepted Users -->
+          <div class="hospital-side-column">
+            
+            <!-- Calendar Card -->
+            <div class="zenith-calendar-card">
+              <div class="calendar-header">
+                <span class="cal-month-title" id="cal-month-title-hosp">Nov 2020</span>
+                <div class="cal-nav-buttons">
+                  <button class="cal-nav-btn" id="cal-prev-hosp">&lt;</button>
+                  <button class="cal-nav-btn" id="cal-next-hosp">&gt;</button>
+                </div>
+              </div>
+              <div class="calendar-weekdays-row">
+                <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span>
+              </div>
+              <div class="calendar-days-grid" id="calendar-days-hosp">
+                <!-- Days populated via JS -->
+              </div>
+            </div>
+
+            <!-- Accepted Users Card -->
+            <div class="accepted-users-panel">
+              <div class="panel-header-row">
+                <h3 class="panel-title">Accepted Users</h3>
+                <a href="#" class="see-all-link" id="see-all-accepted-users-btn">See all</a>
+              </div>
+              <ul class="accepted-users-list" id="accepted-users-list-container">
+                <!-- Accepted users populated via JS -->
+              </ul>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Sub-view: Patient Directory (Initially Hidden) -->
+        <div class="subview-container" id="hosp-directory-subview" style="display:none;">
+          <div class="subview-header-bar">
+            <h2 class="panel-title" style="font-size:18px;">Emergency Patient Directory</h2>
+            <div class="search-input-wrap">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+              <input type="text" id="patient-dir-search" placeholder="Search by name, ID, or diagnosis...">
+            </div>
+            <button class="btn-card-action" id="close-dir-subview-btn">Back to Dashboard</button>
+          </div>
+          <div class="zenith-table-wrapper">
+            <table class="zenith-data-table">
+              <thead>
+                <tr>
+                  <th>Patient ID</th>
+                  <th>Patient Name</th>
+                  <th>Age / Sex</th>
+                  <th>Severity</th>
+                  <th>Diagnosis</th>
+                  <th>Status</th>
+                  <th>Doctor</th>
+                  <th>Department</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="patient-directory-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Sub-view: Staff Communications (Initially Hidden) -->
+        <div class="subview-container" id="hosp-staff-subview" style="display:none;">
+          <div class="subview-header-bar">
+            <h2 class="panel-title" style="font-size:18px;">Staff Communications & On-Duty Medical Roster</h2>
+            <button class="btn-card-action" id="close-staff-subview-btn">Back to Dashboard</button>
+          </div>
+          <div class="zenith-table-wrapper">
+            <table class="zenith-data-table">
+              <thead>
+                <tr>
+                  <th>Staff Member</th>
+                  <th>Role</th>
+                  <th>Department</th>
+                  <th>Availability</th>
+                  <th>Current Assignment</th>
+                  <th>Direct Contact</th>
+                </tr>
+              </thead>
+              <tbody id="staff-roster-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Sub-view: Department Links (Initially Hidden) -->
+        <div class="subview-container" id="hosp-dept-subview" style="display:none;">
+          <div class="subview-header-bar">
+            <h2 class="panel-title" style="font-size:18px;">Emergency Department Directory</h2>
+            <button class="btn-card-action" id="close-dept-subview-btn">Back to Dashboard</button>
+          </div>
+          <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap:16px; overflow-y:auto;" id="depts-cards-grid"></div>
+        </div>
+
+        <!-- Sub-view: Shift Rota (Initially Hidden) -->
+        <div class="subview-container" id="hosp-rota-subview" style="display:none;">
+          <div class="subview-header-bar">
+            <h2 class="panel-title" style="font-size:18px;">Emergency Shift Schedule & Rota</h2>
+            <button class="btn-card-action" id="close-rota-subview-btn">Back to Dashboard</button>
+          </div>
+          <div class="zenith-table-wrapper">
+            <table class="zenith-data-table">
+              <thead>
+                <tr>
+                  <th>Staff Name</th>
+                  <th>Department</th>
+                  <th>Shift Schedule</th>
+                  <th>Duty Status</th>
+                  <th>Assigned Unit</th>
+                </tr>
+              </thead>
+              <tbody id="shift-rota-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- ------------------------------------------------------------------ -->
+      <!-- VIEW 2: POLICE / COMMAND CENTER DASHBOARD                          -->
+      <!-- ------------------------------------------------------------------ -->
+      <section class="view-section" id="view-police">
+        
+        <!-- Police Dashboard Header -->
+        <div class="dashboard-top-header">
+          <div class="header-title-group">
+            <h1 class="main-page-title">Command Center</h1>
+            <span class="main-page-subtitle">Zenith Metro Police Precinct #1 • Real-Time Crash Telemetry & Patrol Vectoring</span>
+          </div>
+
+          <div class="header-controls-group">
+            <button class="header-icon-btn" id="police-search-trigger" title="Search Incidents">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+            </button>
+            <button class="header-icon-btn" id="police-notif-trigger" title="Incident Alerts">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+              <span class="notification-dot"></span>
+            </button>
+            <div class="hospital-id-badge">
+              <div class="hosp-badge-info">
+                <span class="hosp-badge-name">Head of Cmd Centre Bhushan</span>
+                <span class="hosp-badge-id">HOS-PN-001</span>
+              </div>
+              <div class="hosp-badge-avatar" style="background:#4f46e5;">BH</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Filter Bar -->
+        <div class="dashboard-filter-bar">
+          <span class="filter-label">Filter by:</span>
+          <select class="filter-pill-select" id="police-filter-time">
+            <option value="all">Time: Recent Incidents</option>
+            <option value="15m">Last 15 Mins</option>
+            <option value="1h">Last 1 Hour</option>
+            <option value="today">Today</option>
+          </select>
+          <select class="filter-pill-select" id="police-filter-district">
+            <option value="all">District: All Sectors</option>
+            <option value="Sector 1">Sector 1 (Central)</option>
+            <option value="Sector 4">Sector 4 (Expressway)</option>
+            <option value="Sector 9">Sector 9 (Highway)</option>
+          </select>
+          <select class="filter-pill-select" id="police-filter-type">
+            <option value="all">Incident Type: All</option>
+            <option value="collision">Vehicular Collision</option>
+            <option value="rollover">Rollover Crash</option>
+            <option value="rear-end">Guardrail Impact</option>
+          </select>
+          <select class="filter-pill-select" id="police-filter-severity">
+            <option value="all">Severity: All</option>
+            <option value="High">High Severity</option>
+            <option value="Medium">Medium Severity</option>
+            <option value="Low">Low Severity</option>
+          </select>
+        </div>
+
+        <!-- Police 3-Column Grid Layout -->
+        <div class="police-grid-layout" id="police-main-grid">
+          
+          <!-- Left Column: Pending & Accepted Incident Cards + Location Map -->
+          <div class="police-cards-column">
+            
+            <div class="incident-cards-row">
+              <!-- Pending Incident Card (#P301) -->
+              <div class="incident-card-police card-pending" id="police-card-pending">
+                <div>
+                  <div class="police-card-header">
+                    <span class="police-card-title" id="pending-card-title">Pending Incident #P301</span>
+                    <span class="police-beacon-dot"></span>
+                  </div>
+                  <div class="police-coords-row">
+                    <span id="pending-card-lat">Lat 34.055</span>
+                    <span id="pending-card-lon">Long -118.241</span>
+                  </div>
+                  <p class="police-card-desc" id="pending-card-desc">
+                    Vehicular vehicle collision. Fire department dispatched. Status: Under inrt. Main St.
+                  </p>
+                  <div class="police-card-status-box">
+                    <span>HOSPITAL: <strong id="pending-card-hosp-status" style="color:#c084fc;">Pending</strong></span>
+                  </div>
+                </div>
+                <div class="police-card-footer">
+                  <span>Created by: Dispatch Unit</span>
+                  <button class="btn-card-action" id="btn-pending-open-map">Open Map 📍</button>
+                </div>
+              </div>
+
+              <!-- Accepted Incident Card (#P300) -->
+              <div class="incident-card-police card-accepted" id="police-card-accepted">
+                <div>
+                  <div class="police-card-header">
+                    <span class="police-card-title" id="accepted-card-title">Accepted Incident #P300</span>
+                    <span style="font-size:18px;">🏥</span>
+                  </div>
+                  <div class="police-coords-row">
+                    <span id="accepted-card-lat">Lat 34.015</span>
+                    <span id="accepted-card-lon">Long -118.298</span>
+                  </div>
+                  <p class="police-card-desc" id="accepted-card-desc">
+                    Collision accepted. Minor injuries. Accepted by CityCare(H).
+                  </p>
+                  <div class="police-card-status-box">
+                    <span>HOSPITAL: <strong id="accepted-card-hosp-name" style="color:#9d174d;">CityCare(H)</strong></span>
+                  </div>
+                </div>
+                <div class="police-card-footer">
+                  <span>Created by: Patrol Unit 4</span>
+                  <button class="btn-card-action" id="btn-update-severity">Update Severity</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Location Map Wide Card -->
+            <div class="police-location-map-card">
+              <div>
+                <h3 class="loc-map-title">Location Map</h3>
+                <p class="loc-map-desc">Specify an exact location for detailed analysis. Enter coordinates to map a single incident precisely.</p>
+              </div>
+              <div class="loc-map-subgrid">
+                <div class="loc-map-info-box">
+                  <div>
+                    <div style="display:flex; align-items:center; gap:6px; font-weight:700; margin-bottom:4px;">
+                      <span>📍 Zone Cluster Data</span>
+                    </div>
+                    <span>This area accounts for <strong>24 incidents</strong> in past year. Click for detailed data.</span>
+                  </div>
+                  <button class="btn-card-action" style="margin-top:8px; align-self:flex-start;" id="btn-view-cluster-analysis">View Analysis</button>
+                </div>
+                
+                <div class="loc-map-preview-box">
+                  <div id="police-preview-leaflet-map"></div>
+                  <span class="loc-map-preview-tag">INCIDENT DATA 2023</span>
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Center Column: Calendar & Accepted Incidents List -->
+          <div class="police-center-column">
+            
+            <!-- Calendar Card -->
+            <div class="zenith-calendar-card">
+              <div class="calendar-header">
+                <span class="cal-month-title" id="cal-month-title-police">Nov 2020</span>
+                <div class="cal-nav-buttons">
+                  <button class="cal-nav-btn" id="cal-prev-police">&lt;</button>
+                  <button class="cal-nav-btn" id="cal-next-police">&gt;</button>
+                </div>
+              </div>
+              <div class="calendar-weekdays-row">
+                <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span>
+              </div>
+              <div class="calendar-days-grid" id="calendar-days-police"></div>
+            </div>
+
+            <!-- Accepted Incidents List -->
+            <div class="accepted-users-panel">
+              <div class="panel-header-row">
+                <h3 class="panel-title">Accepted Incidents</h3>
+                <a href="#" class="see-all-link" id="see-all-accepted-incidents-btn">See all</a>
+              </div>
+              <ul class="accepted-incidents-list" id="accepted-incidents-feed-container">
+                <!-- Populated via JS -->
+              </ul>
+            </div>
+
+          </div>
+
+          <!-- Rightmost Column: Personnel & Units + Key Hospital Acceptances -->
+          <div class="police-right-column">
+            
+            <!-- Personnel & Units Panel -->
+            <div class="personnel-units-panel">
+              <div class="panel-header-row">
+                <h3 class="panel-title">Personnel & Units</h3>
+              </div>
+              <div id="personnel-units-container">
+                <!-- Patrol Cars Populated via JS -->
+              </div>
+            </div>
+
+            <!-- Key Hospital Acceptances Panel -->
+            <div class="key-hosp-panel">
+              <div class="panel-header-row">
+                <h3 class="panel-title">Key Hospital Acceptances</h3>
+              </div>
+              <div id="key-hospitals-container">
+                <!-- Key Hospital Contacts Populated via JS -->
+              </div>
+            </div>
+
+          </div>
+
+        </div>
+
+      </section>
+
+      <!-- System Management is a separate application. Not accessible from Emergency Operations. -->
+    </main>
+  </div>
+
+  <!-- ====================================================================== -->
+  <!-- MODAL: PATIENT DETAIL PROFILE                                          -->
+  <!-- ====================================================================== -->
+  <div class="modal-overlay" id="patient-detail-modal">
+    <div class="modal-box">
+      <button class="modal-close-btn" id="close-patient-modal-btn">&times;</button>
+      
+      <div style="display:flex; align-items:center; gap:12px; margin-bottom:16px;">
+        <div class="user-avatar-circle" style="width:48px; height:48px; font-size:18px;" id="modal-patient-avatar">AV</div>
+        <div>
+          <h2 style="font-size:20px; font-weight:800;" id="modal-patient-name">Aarav Kulkarni</h2>
+          <span style="font-size:12px; color:#6b7280;" id="modal-patient-id">PAT-2048 • Emergency Admission</span>
+        </div>
+      </div>
+
+      <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:10px; margin-bottom:16px; text-align:center;">
+        <div style="background:#f8fafc; padding:10px; border-radius:10px; border:1px solid #e2e8f0;">
+          <span style="font-size:10.5px; color:#64748b; font-weight:600;">HEART RATE</span>
+          <div style="font-size:16px; font-weight:800; color:#dc2626;" id="modal-patient-hr">118 bpm</div>
+        </div>
+        <div style="background:#f8fafc; padding:10px; border-radius:10px; border:1px solid #e2e8f0;">
+          <span style="font-size:10.5px; color:#64748b; font-weight:600;">BLOOD PRESSURE</span>
+          <div style="font-size:16px; font-weight:800; color:#2563eb;" id="modal-patient-bp">90/60 mmHg</div>
+        </div>
+        <div style="background:#f8fafc; padding:10px; border-radius:10px; border:1px solid #e2e8f0;">
+          <span style="font-size:10.5px; color:#64748b; font-weight:600;">SpO2</span>
+          <div style="font-size:16px; font-weight:800; color:#059669;" id="modal-patient-spo2">92%</div>
+        </div>
+      </div>
+
+      <div style="margin-bottom:14px;">
+        <strong style="font-size:13px; color:#1e1b4b;">Primary Diagnosis:</strong>
+        <p style="font-size:13px; color:#4b5563; margin-top:2px;" id="modal-patient-diag">Severe Poly-Trauma, Closed Head Injury, Flail Chest</p>
+      </div>
+
+      <div style="margin-bottom:14px;">
+        <strong style="font-size:13px; color:#1e1b4b;">Responsible Department & Doctor:</strong>
+        <p style="font-size:13px; color:#4b5563; margin-top:2px;" id="modal-patient-doc">Dr. Mark Lee • Trauma & Critical Care</p>
+      </div>
+
+      <div style="margin-bottom:14px;">
+        <strong style="font-size:13px; color:#1e1b4b;">Accident / Patient Location:</strong>
+        <p style="font-size:12px; color:#6b7280; font-family:var(--font-mono); margin-top:2px;" id="modal-patient-coords">Lat: 18.5204 | Long: 73.8567 • FC Road Junction</p>
+        <div id="modal-leaflet-map"></div>
+      </div>
+
+      <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:18px;">
+        <button class="btn-card-action" style="background:#fee2e2; color:#b91c1c;" id="modal-btn-reject-cascade">Reject & Cascade</button>
+        <button class="btn-card-action" style="background:#4f46e5; color:#fff;" id="modal-btn-accept-icu">Accept Patient & Reserve ICU</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====================================================================== -->
+  <!-- MODAL: REJECTION REASON PICKER & CASCADE                               -->
+  <!-- ====================================================================== -->
+  <div class="modal-overlay" id="rejection-modal">
+    <div class="modal-box" style="max-width:480px;">
+      <button class="modal-close-btn" id="close-rejection-modal-btn">&times;</button>
+      <h3 style="font-size:18px; font-weight:800; margin-bottom:6px;">Select Rejection Reason</h3>
+      <p style="font-size:12.5px; color:#6b7280; margin-bottom:16px;">This action will record the rejection in the Rejection Audit database and automatically cascade the incident to the next ranked hospital.</p>
+      
+      <div style="display:flex; flex-direction:column; gap:10px; margin-bottom:20px;">
+        <label><input type="radio" name="rej_reason" value="ICU At Maximum Capacity (All Beds Occupied)" checked> ICU At Maximum Capacity</label>
+        <label><input type="radio" name="rej_reason" value="Trauma Resuscitation Specialist in Active Surgery"> Trauma Surgeon Unavailable</label>
+        <label><input type="radio" name="rej_reason" value="CT/MRI Imaging Diagnostics Under Calibration Divert"> Diagnostic Divert Active</label>
+        <label><input type="radio" name="rej_reason" value="Blood Bank Reserve Below Minimum Threshold"> Blood Reserve Depleted</label>
+      </div>
+
+      <div style="display:flex; justify-content:flex-end; gap:10px;">
+        <button class="btn-card-action" id="cancel-rejection-btn">Cancel</button>
+        <button class="btn-card-action" style="background:#dc2626; color:#fff;" id="confirm-rejection-btn">Confirm Rejection & Cascade</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====================================================================== -->
+  <!-- MODAL: AUTHENTICATION & REGISTRATION SHELL                             -->
+  <!-- ====================================================================== -->
+  <div class="modal-overlay" id="auth-modal" style="display:none;">
+    <div class="modal-box" style="max-width:520px; max-height:90vh; overflow-y:auto;">
+      <button class="modal-close-btn" id="close-auth-modal-btn">&times;</button>
+      
+      <!-- Brand Header -->
+      <div style="text-align:center; margin-bottom:20px;">
+        <div class="brand-icon-orbit" style="margin:0 auto 10px auto; width:44px; height:44px;">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2">
+            <circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line>
+            <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+          </svg>
+        </div>
+        <h2 style="font-size:22px; font-weight:800; color:#1e1b4b;" id="auth-modal-title">Emergency Operations Sign In</h2>
+        <span style="font-size:12.5px; color:#6b7280;" id="auth-modal-subtitle">Authorized Hospital Personnel & Police Command Dispatch Only</span>
+      </div>
+
+      <!-- Auth Tabs Switcher -->
+      <div class="auth-nav-tabs" id="auth-nav-tabs" style="display:flex; gap:8px; margin-bottom:20px; background:#f1f5f9; padding:4px; border-radius:12px;">
+        <button type="button" class="auth-tab-btn active" data-tab="login" id="tab-auth-login" style="flex:1; padding:8px; border:none; border-radius:8px; font-size:12.5px; font-weight:700; cursor:pointer; background:#ffffff; color:#4338ca; box-shadow:0 1px 3px rgba(0,0,0,0.1);">Sign In</button>
+        <button type="button" class="auth-tab-btn" data-tab="register-hosp" id="tab-auth-hosp" style="flex:1; padding:8px; border:none; border-radius:8px; font-size:12.5px; font-weight:700; cursor:pointer; background:transparent; color:#64748b;">Hospital Register</button>
+        <button type="button" class="auth-tab-btn" data-tab="register-pol" id="tab-auth-pol" style="flex:1; padding:8px; border:none; border-radius:8px; font-size:12.5px; font-weight:700; cursor:pointer; background:transparent; color:#64748b;">Police Register</button>
+      </div>
+
+      <!-- View A: Login Form -->
+      <div class="auth-panel" id="auth-panel-login">
+        <form id="form-login" style="display:flex; flex-direction:column; gap:14px;">
+          <div>
+            <label style="display:block; font-size:12px; font-weight:700; color:#374151; margin-bottom:4px;">Email or Official Badge/Staff ID</label>
+            <input type="text" id="login-identifier" required placeholder="dr.ananya@citycare.local or MED-CC-101" style="width:100%; padding:10px 14px; border-radius:8px; border:1.5px solid #d1d5db; font-size:13px; font-family:inherit;">
+          </div>
+          <div>
+            <label style="display:block; font-size:12px; font-weight:700; color:#374151; margin-bottom:4px;">Account Password</label>
+            <input type="password" id="login-password" required placeholder="••••••••••••" style="width:100%; padding:10px 14px; border-radius:8px; border:1.5px solid #d1d5db; font-size:13px; font-family:inherit;">
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center; font-size:12px;">
+            <a href="#" id="link-forgot-pwd" style="color:#4f46e5; text-decoration:none; font-weight:600;">Forgot Password?</a>
+            <span style="color:#9ca3af;">Argon2id Encrypted</span>
+          </div>
+          <button type="submit" class="btn-card-action" style="background:#4338ca; color:#ffffff; padding:12px; font-size:14px; margin-top:6px; width:100%; font-weight:700;" id="btn-submit-login">Sign In to Command Portal</button>
+        </form>
+        <div style="margin-top:16px; padding:12px; background:#f8fafc; border-radius:8px; border:1px solid #e2e8f0; font-size:11.5px; color:#64748b;">
+          <strong>Quick Demo Credentials:</strong><br>
+          🏥 <code>dr.ananya@citycare.local</code> / <code>Emergency@2026</code><br>
+          🏥 <code>admin@citycare.local</code> / <code>Emergency@2026</code> (Hospital Admin)<br>
+          🚔 <code>inspector.vikram@police.local</code> / <code>Emergency@2026</code> (Police Admin)
+        </div>
+      </div>
+
+      <!-- View B: Hospital Registration Form -->
+      <div class="auth-panel" id="auth-panel-register-hosp" style="display:none;">
+        <form id="form-register-hosp" style="display:flex; flex-direction:column; gap:12px;">
+          <div>
+            <label style="display:block; font-size:11.5px; font-weight:700; color:#374151; margin-bottom:3px;">Full Legal Name (with Title)</label>
+            <input type="text" id="reg-hosp-name" required placeholder="Dr. Rohit Deshmukh" style="width:100%; padding:8px 12px; border-radius:8px; border:1.5px solid #d1d5db; font-size:12.5px;">
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+            <div>
+              <label style="display:block; font-size:11.5px; font-weight:700; color:#374151; margin-bottom:3px;">Official Email</label>
+              <input type="email" id="reg-hosp-email" required placeholder="dr.rohit@citycare.local" style="width:100%; padding:8px 12px; border-radius:8px; border:1.5px solid #d1d5db; font-size:12.5px;">
+            </div>
+            <div>
+              <label style="display:block; font-size:11.5px; font-weight:700; color:#374151; margin-bottom:3px;">Mobile Contact</label>
+              <input type="tel" id="reg-hosp-mobile" required placeholder="+91 98450 XXXXX" style="width:100%; padding:8px 12px; border-radius:8px; border:1.5px solid #d1d5db; font-size:12.5px;">
+            </div>
+          </div>
+          <div>
+            <label style="display:block; font-size:11.5px; font-weight:700; color:#374151; margin-bottom:3px;">Select Hospital Center</label>
+            <select id="reg-hosp-org" required style="width:100%; padding:8px 12px; border-radius:8px; border:1.5px solid #d1d5db; font-size:12.5px; background:#fff;">
+              <option value="ORG_HOSP_001">CityCare Emergency Hospital (H-CC-PN-001)</option>
+              <option value="ORG_HOSP_002">Meridian General Hospital (H-MG-PN-002)</option>
+              <option value="ORG_HOSP_003">Sunrise Trauma & Critical Care (H-ST-PN-003)</option>
+              <option value="ORG_HOSP_004">Riverside Medical Center (H-RM-PN-004)</option>
+            </select>
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+            <div>
+              <label style="display:block; font-size:11.5px; font-weight:700; color:#374151; margin-bottom:3px;">Department</label>
+              <input type="text" id="reg-hosp-dept" required value="Trauma & Critical Care" style="width:100%; padding:8px 12px; border-radius:8px; border:1.5px solid #d1d5db; font-size:12.5px;">
+            </div>
+            <div>
+              <label style="display:block; font-size:11.5px; font-weight:700; color:#374151; margin-bottom:3px;">Designation / Title</label>
+              <input type="text" id="reg-hosp-desig" required value="Trauma Surgeon" style="width:100%; padding:8px 12px; border-radius:8px; border:1.5px solid #d1d5db; font-size:12.5px;">
+            </div>
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+            <div>
+              <label style="display:block; font-size:11.5px; font-weight:700; color:#374151; margin-bottom:3px;">Staff Badge ID</label>
+              <input type="text" id="reg-hosp-staff-id" required placeholder="MED-CC-109" style="width:100%; padding:8px 12px; border-radius:8px; border:1.5px solid #d1d5db; font-size:12.5px;">
+            </div>
+            <div>
+              <label style="display:block; font-size:11.5px; font-weight:700; color:#374151; margin-bottom:3px;">Medical License Number</label>
+              <input type="text" id="reg-hosp-license" required placeholder="MCI-MH-99210" style="width:100%; padding:8px 12px; border-radius:8px; border:1.5px solid #d1d5db; font-size:12.5px;">
+            </div>
+          </div>
+          <div>
+            <label style="display:block; font-size:11.5px; font-weight:700; color:#374151; margin-bottom:3px;">Password (Min 8 chars, 1 Upper, 1 Lower, 1 Digit)</label>
+            <input type="password" id="reg-hosp-pwd" required placeholder="••••••••••••" style="width:100%; padding:8px 12px; border-radius:8px; border:1.5px solid #d1d5db; font-size:12.5px;">
+          </div>
+          <button type="submit" class="btn-card-action" style="background:#4338ca; color:#ffffff; padding:10px; font-size:13px; font-weight:700; margin-top:4px;">Submit Registration & Receive Email OTP</button>
+        </form>
+      </div>
+
+      <!-- View C: Police Registration Form -->
+      <div class="auth-panel" id="auth-panel-register-pol" style="display:none;">
+        <form id="form-register-pol" style="display:flex; flex-direction:column; gap:12px;">
+          <div>
+            <label style="display:block; font-size:11.5px; font-weight:700; color:#374151; margin-bottom:3px;">Full Legal Name & Rank</label>
+            <input type="text" id="reg-pol-name" required placeholder="Officer Sneha Kulkarni" style="width:100%; padding:8px 12px; border-radius:8px; border:1.5px solid #d1d5db; font-size:12.5px;">
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+            <div>
+              <label style="display:block; font-size:11.5px; font-weight:700; color:#374151; margin-bottom:3px;">Official Email</label>
+              <input type="email" id="reg-pol-email" required placeholder="sneha.k@police.local" style="width:100%; padding:8px 12px; border-radius:8px; border:1.5px solid #d1d5db; font-size:12.5px;">
+            </div>
+            <div>
+              <label style="display:block; font-size:11.5px; font-weight:700; color:#374151; margin-bottom:3px;">Mobile Contact</label>
+              <input type="tel" id="reg-pol-mobile" required placeholder="+91 98220 XXXXX" style="width:100%; padding:8px 12px; border-radius:8px; border:1.5px solid #d1d5db; font-size:12.5px;">
+            </div>
+          </div>
+          <div>
+            <label style="display:block; font-size:11.5px; font-weight:700; color:#374151; margin-bottom:3px;">Select Command Center Station</label>
+            <select id="reg-pol-org" required style="width:100%; padding:8px 12px; border-radius:8px; border:1.5px solid #d1d5db; font-size:12.5px; background:#fff;">
+              <option value="ORG_POL_001">Shivajinagar Police Command Center (P-SNG-001)</option>
+              <option value="ORG_POL_002">Central Pune Command Center (P-CP-002)</option>
+              <option value="ORG_POL_003">East Pune Police Command Center (P-EP-003)</option>
+            </select>
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+            <div>
+              <label style="display:block; font-size:11.5px; font-weight:700; color:#374151; margin-bottom:3px;">Employee / Badge ID</label>
+              <input type="text" id="reg-pol-employee-id" required placeholder="POL-SNG-05" style="width:100%; padding:8px 12px; border-radius:8px; border:1.5px solid #d1d5db; font-size:12.5px;">
+            </div>
+            <div>
+              <label style="display:block; font-size:11.5px; font-weight:700; color:#374151; margin-bottom:3px;">Official Rank</label>
+              <input type="text" id="reg-pol-rank" required value="Sub-Inspector" style="width:100%; padding:8px 12px; border-radius:8px; border:1.5px solid #d1d5db; font-size:12.5px;">
+            </div>
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+            <div>
+              <label style="display:block; font-size:11.5px; font-weight:700; color:#374151; margin-bottom:3px;">Unit</label>
+              <input type="text" id="reg-pol-unit" required value="Patrol Rapid Transit" style="width:100%; padding:8px 12px; border-radius:8px; border:1.5px solid #d1d5db; font-size:12.5px;">
+            </div>
+            <div>
+              <label style="display:block; font-size:11.5px; font-weight:700; color:#374151; margin-bottom:3px;">Division / Zone</label>
+              <input type="text" id="reg-pol-division" required value="Zone 1 Central" style="width:100%; padding:8px 12px; border-radius:8px; border:1.5px solid #d1d5db; font-size:12.5px;">
+            </div>
+          </div>
+          <div>
+            <label style="display:block; font-size:11.5px; font-weight:700; color:#374151; margin-bottom:3px;">Password (Min 8 chars, 1 Upper, 1 Lower, 1 Digit)</label>
+            <input type="password" id="reg-pol-pwd" required placeholder="••••••••••••" style="width:100%; padding:8px 12px; border-radius:8px; border:1.5px solid #d1d5db; font-size:12.5px;">
+          </div>
+          <button type="submit" class="btn-card-action" style="background:#4338ca; color:#ffffff; padding:10px; font-size:13px; font-weight:700; margin-top:4px;">Submit Registration & Receive Email OTP</button>
+        </form>
+      </div>
+
+      <!-- View D: OTP Verification Screen -->
+      <div class="auth-panel" id="auth-panel-otp" style="display:none; text-align:center;">
+        <div style="background:#e0e7ff; width:52px; height:52px; border-radius:50%; display:flex; align-items:center; justify-content:center; margin:0 auto 12px auto; color:#4338ca; font-size:22px;">✉️</div>
+        <h3 style="font-size:18px; font-weight:800; color:#1e1b4b; margin-bottom:4px;">Enter Email Verification Code</h3>
+        <p style="font-size:12.5px; color:#6b7280; margin-bottom:20px;">
+          We sent a single-use 6-digit security code to <strong id="otp-display-email">user@domain.com</strong>.<br>
+          Valid for 10 minutes.
+        </p>
+
+        <!-- 6-Digit Pin Input Box -->
+        <div style="display:flex; justify-content:center; gap:8px; margin-bottom:16px;">
+          <input type="text" maxlength="1" class="otp-digit-box" data-idx="0" style="width:46px; height:54px; text-align:center; font-size:24px; font-weight:800; font-family:monospace; border:2px solid #cbd5e1; border-radius:10px;">
+          <input type="text" maxlength="1" class="otp-digit-box" data-idx="1" style="width:46px; height:54px; text-align:center; font-size:24px; font-weight:800; font-family:monospace; border:2px solid #cbd5e1; border-radius:10px;">
+          <input type="text" maxlength="1" class="otp-digit-box" data-idx="2" style="width:46px; height:54px; text-align:center; font-size:24px; font-weight:800; font-family:monospace; border:2px solid #cbd5e1; border-radius:10px;">
+          <input type="text" maxlength="1" class="otp-digit-box" data-idx="3" style="width:46px; height:54px; text-align:center; font-size:24px; font-weight:800; font-family:monospace; border:2px solid #cbd5e1; border-radius:10px;">
+          <input type="text" maxlength="1" class="otp-digit-box" data-idx="4" style="width:46px; height:54px; text-align:center; font-size:24px; font-weight:800; font-family:monospace; border:2px solid #cbd5e1; border-radius:10px;">
+          <input type="text" maxlength="1" class="otp-digit-box" data-idx="5" style="width:46px; height:54px; text-align:center; font-size:24px; font-weight:800; font-family:monospace; border:2px solid #cbd5e1; border-radius:10px;">
+        </div>
+
+        <div style="font-size:12px; color:#64748b; margin-bottom:18px;">
+          ⏱️ Code expires in: <strong id="otp-timer-text">10:00</strong> &bull; Attempts remaining: <strong id="otp-attempts-left">5</strong>
+        </div>
+
+        <button type="button" class="btn-card-action" style="background:#4338ca; color:#ffffff; width:100%; padding:12px; font-size:14px; font-weight:700; margin-bottom:12px;" id="btn-verify-otp">Verify Email Code</button>
+        
+        <div style="display:flex; justify-content:space-between; align-items:center; font-size:12px;">
+          <button type="button" id="btn-resend-otp" style="background:none; border:none; color:#4f46e5; font-weight:700; cursor:pointer;">Resend Code (Wait 60s)</button>
+          <button type="button" id="btn-back-to-login" style="background:none; border:none; color:#6b7280; cursor:pointer;">Back to Sign In</button>
+        </div>
+      </div>
+
+      <!-- View E: Pending Organization Approval -->
+      <div class="auth-panel" id="auth-panel-pending-approval" style="display:none; text-align:center;">
+        <div style="background:#fef3c7; width:52px; height:52px; border-radius:50%; display:flex; align-items:center; justify-content:center; margin:0 auto 12px auto; color:#d97706; font-size:22px;">⏳</div>
+        <h3 style="font-size:18px; font-weight:800; color:#1e1b4b; margin-bottom:6px;">Email Verified! Pending Admin Approval</h3>
+        <p style="font-size:12.5px; color:#6b7280; margin-bottom:20px; line-height:1.5;">
+          Your official credentials and email have been cryptographically verified. An authorized organization administrator at your designated facility must approve your account before access is granted.
+        </p>
+        <button type="button" class="btn-card-action" style="background:#4338ca; color:#ffffff; width:100%; padding:10px;" id="btn-pending-back-login">Return to Sign In Screen</button>
+      </div>
+
+      <!-- View F: Forgot Password -->
+      <div class="auth-panel" id="auth-panel-forgot-pwd" style="display:none;">
+        <h3 style="font-size:16px; font-weight:800; color:#1e1b4b; margin-bottom:6px;">Reset Your Password</h3>
+        <p style="font-size:12px; color:#6b7280; margin-bottom:14px;">Enter your verified account email to receive single-use reset instructions.</p>
+        <form id="form-forgot-pwd" style="display:flex; flex-direction:column; gap:12px;">
+          <div>
+            <label style="display:block; font-size:12px; font-weight:700; color:#374151; margin-bottom:4px;">Account Email</label>
+            <input type="email" id="forgot-email" required placeholder="dr.ananya@citycare.local" style="width:100%; padding:10px; border-radius:8px; border:1.5px solid #d1d5db; font-size:13px;">
+          </div>
+          <button type="submit" class="btn-card-action" style="background:#4338ca; color:#ffffff; padding:10px; font-weight:700;">Send Reset Link & Token</button>
+          <button type="button" id="btn-cancel-forgot" style="background:none; border:none; color:#6b7280; font-size:12px; cursor:pointer;">Cancel & Return</button>
+        </form>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ====================================================================== -->
+  <!-- MODAL: POLICE DISPATCH PATROL UNIT                                     -->
+  <!-- ====================================================================== -->
+  <div class="modal-overlay" id="assign-patrol-modal" style="display:none;">
+    <div class="modal-box" style="max-width:480px;">
+      <button class="modal-close-btn" id="close-patrol-modal-btn">&times;</button>
+      <h3 style="font-size:18px; font-weight:800; margin-bottom:6px;">🚔 Dispatch Police Patrol Unit</h3>
+      <p style="font-size:12.5px; color:#6b7280; margin-bottom:16px;" id="patrol-modal-incident-desc">Assign rapid response interceptor to secure crash corridor.</p>
+      
+      <form id="form-assign-patrol" style="display:flex; flex-direction:column; gap:14px;">
+        <input type="hidden" id="assign-incident-id" value="">
+        <div>
+          <label style="display:block; font-size:12px; font-weight:700; color:#374151; margin-bottom:4px;">Select Available Patrol Interceptor</label>
+          <select id="assign-patrol-select" required style="width:100%; padding:10px; border-radius:8px; border:1.5px solid #d1d5db; font-size:13px; background:#fff;">
+            <option value="PATROL_402">Patrol Unit 402 — Inspector Vikram Patil (Scorpio-N)</option>
+            <option value="PATROL_208">Patrol Unit 208 — Officer Rahul Joshi (Tata Safari)</option>
+            <option value="PATROL_510">Patrol Unit 510 — Officer Sneha Kulkarni (Innova Crysta)</option>
+          </select>
+        </div>
+        <div>
+          <label style="display:block; font-size:12px; font-weight:700; color:#374151; margin-bottom:4px;">Transit & Corridor Directives (Optional)</label>
+          <input type="text" id="assign-patrol-notes" placeholder="Activate Green Corridor along FC Road to Trauma ER" style="width:100%; padding:10px; border-radius:8px; border:1.5px solid #d1d5db; font-size:13px;">
+        </div>
+        <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:8px;">
+          <button type="button" class="btn-card-action" id="cancel-patrol-modal-btn">Cancel</button>
+          <button type="submit" class="btn-card-action" style="background:#4338ca; color:#fff; font-weight:700;">Dispatch Interceptor</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ====================================================================== -->
+  <!-- MODAL: STAFF EMERGENCY PAGE / NOTIFY                                   -->
+  <!-- ====================================================================== -->
+  <div class="modal-overlay" id="staff-notify-modal" style="display:none;">
+    <div class="modal-box" style="max-width:460px;">
+      <button class="modal-close-btn" id="close-staff-notify-btn">&times;</button>
+      <h3 style="font-size:18px; font-weight:800; margin-bottom:6px;">📟 Dispatch Urgent Staff Page</h3>
+      <p style="font-size:12.5px; color:#6b7280; margin-bottom:14px;" id="staff-notify-desc">Send immediate priority notification to doctor / clinician.</p>
+      
+      <form id="form-staff-notify" style="display:flex; flex-direction:column; gap:12px;">
+        <input type="hidden" id="staff-notify-id" value="">
+        <div>
+          <label style="display:block; font-size:12px; font-weight:700; color:#374151; margin-bottom:4px;">Priority Level</label>
+          <select id="staff-notify-priority" style="width:100%; padding:8px 12px; border-radius:8px; border:1.5px solid #d1d5db; font-size:12.5px; background:#fff;">
+            <option value="CRITICAL">🚨 STAT Triage / Trauma OT Required</option>
+            <option value="HIGH" selected>⚠️ High Priority Consultation</option>
+            <option value="ROUTINE">ℹ️ Shift Rotation & Ward Transfer</option>
+          </select>
+        </div>
+        <div>
+          <label style="display:block; font-size:12px; font-weight:700; color:#374151; margin-bottom:4px;">Urgent Clinical Message</label>
+          <textarea id="staff-notify-message" rows="3" required placeholder="Mass-casualty trauma intake in progress. Scrub into OT-2 immediately." style="width:100%; padding:10px; border-radius:8px; border:1.5px solid #d1d5db; font-size:12.5px; font-family:inherit;"></textarea>
+        </div>
+        <div style="display:flex; justify-content:flex-end; gap:10px;">
+          <button type="button" class="btn-card-action" id="cancel-staff-notify-btn">Cancel</button>
+          <button type="submit" class="btn-card-action" style="background:#4338ca; color:#fff; font-weight:700;">Transmit Notification</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" style="position:fixed; top:20px; right:20px; z-index:10000; display:flex; flex-direction:column; gap:8px;"></div>
+
+  <!-- Notification Panel Dropdown -->
+  <div id="notification-panel" class="notification-panel-dropdown" style="display:none;">
+    <div style="padding:14px 16px; border-bottom:1px solid #e5e7eb; display:flex; justify-content:space-between; align-items:center;">
+      <h3 style="font-size:15px; font-weight:700; color:#1e1b4b;">Notifications</h3>
+      <button id="mark-all-read-btn" style="font-size:11px; color:#4f46e5; background:none; border:none; cursor:pointer; font-weight:600;">Mark all read</button>
+    </div>
+    <div id="notification-list" style="max-height:360px; overflow-y:auto; padding:8px;"></div>
+    <div style="padding:10px 16px; border-top:1px solid #e5e7eb; text-align:center;">
+      <span style="font-size:11px; color:#9ca3af;" id="notif-empty-msg">No new notifications</span>
+    </div>
+  </div>
+
+  <!-- Search Overlay -->
+  <div id="search-overlay" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.5); z-index:9999;">
+    <div style="max-width:560px; margin:80px auto; background:#fff; border-radius:16px; padding:20px; box-shadow:0 25px 50px rgba(0,0,0,0.2);">
+      <div style="display:flex; align-items:center; gap:10px; margin-bottom:16px;">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6b7280" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+        <input type="text" id="global-search-input" placeholder="Search patients, incidents, staff..." style="flex:1; border:none; outline:none; font-size:15px; font-family:var(--font-main);">
+        <button id="close-search-overlay" style="background:none; border:none; cursor:pointer; font-size:18px; color:#6b7280;">&times;</button>
+      </div>
+      <div id="search-results" style="max-height:400px; overflow-y:auto;"></div>
+    </div>
+  </div>
+
+  <!-- Main Controller Application Script -->
+  <script src="app.js"></script>
+</body>
+</html>

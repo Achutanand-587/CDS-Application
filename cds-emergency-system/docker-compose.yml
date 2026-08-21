@@ -1,0 +1,53 @@
+version: '3.8'
+
+services:
+  # MongoDB Database Instance
+  mongo:
+    image: mongo:7
+    container_name: cds_mongo
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+    restart: unless-stopped
+
+  # Redis Cache & Deduplication Cache
+  redis:
+    image: redis:7-alpine
+    container_name: cds_redis
+    ports:
+      - "6379:6379"
+    restart: unless-stopped
+
+  # Main Production Node.js / Express API Server (cds-backend)
+  cds-api:
+    build:
+      context: ./backend/cds-backend
+      dockerfile: Dockerfile
+    container_name: cds_api_service
+    ports:
+      - "4000:4000"
+    environment:
+      - PORT=4000
+      - MONGODB_URI=mongodb://mongo:27017/cds_backend
+      - REDIS_URL=redis://redis:6379
+      - JWT_SECRET=production_jwt_secret_change_me
+      - HMAC_SECRET=production_hmac_secret_change_me
+    depends_on:
+      - mongo
+      - redis
+    restart: unless-stopped
+
+  # Standalone Operations Real-Time Socket Server (ops-backend)
+  ops-backend:
+    build:
+      context: ./backend/ops-backend
+    container_name: cds_ops_backend
+    ports:
+      - "3000:3000"
+    environment:
+      - PORT=3000
+    restart: unless-stopped
+
+volumes:
+  mongo_data:
